@@ -1,0 +1,39 @@
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+
+app = Flask(__name__)
+# CORS allows your Squarespace site to safely talk to this Python server
+CORS(app)
+
+# Settings for your ride rates
+BASE_FARE = 5.00      # Flat rate to start the ride ($)
+PER_MILE_RATE = 2.50  # Cost per mile ($)
+
+@app.route('/calculate-ride', methods=['POST'])
+def calculate_ride():
+    data = request.get_json()
+    
+    pickup = data.get('pickup')
+    dropoff = data.get('dropoff')
+    
+    # Validation
+    if not pickup or not dropoff:
+        return jsonify({"error": "Missing pickup or dropoff location"}), 400
+        
+    # Mock calculation for this tutorial. 
+    # (In a real app, you would plug the Google Maps API here to get real miles)
+    estimated_distance = 12.5 
+    
+    # Calculate price
+    total_price = BASE_FARE + (estimated_distance * PER_MILE_RATE)
+    
+    return jsonify({
+        "status": "success",
+        "pickup": pickup,
+        "dropoff": dropoff,
+        "distance_miles": estimated_distance,
+        "estimated_price": round(total_price, 2)
+    })
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
